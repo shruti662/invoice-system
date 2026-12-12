@@ -4,6 +4,7 @@
 //   dim_date[date]           1:* fact_invoice_line[invoice_date]   (active)
 //   dim_client[company_ID]   1:* fact_invoice_line[company_ID]
 // dim_date is marked as the date table, so time-intelligence functions work.
+// Format strings: currency measures "€ #,##0", ratio measures "0.0%".
 // ============================================================================
 
 // ---------- Base measures ---------------------------------------------------
@@ -13,7 +14,7 @@ SUM ( fact_invoice_line[net_amount] )
 Gross Revenue =
 SUM ( fact_invoice_line[gross_amount] )
 
-GST Collected =
+VAT Collected =
 SUM ( fact_invoice_line[tax_amount] )
 
 Invoice Count =
@@ -25,8 +26,8 @@ DISTINCTCOUNT ( fact_invoice_line[company_ID] )
 Avg Invoice Value =
 DIVIDE ( [Net Revenue], [Invoice Count] )
 
-Effective GST Rate =
-DIVIDE ( [GST Collected], [Net Revenue] )
+Effective VAT Rate =
+DIVIDE ( [VAT Collected], [Net Revenue] )
 
 // ---------- Time intelligence ----------------------------------------------
 Revenue YTD =

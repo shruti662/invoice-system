@@ -1,14 +1,14 @@
 {
   "year": 2025,
-  "net_revenue": 65828500.0,
-  "revenue_py": 52919600.0,
-  "revenue_yoy_pct": 24.4,
-  "gst_collected": 10800910.0,
+  "net_revenue": 4013490.0,
+  "revenue_py": 3228520.0,
+  "revenue_yoy_pct": 24.3,
+  "vat_collected": 762563.1,
   "invoice_count": 243,
   "active_clients": 24,
-  "avg_invoice_value": 270899.18,
-  "collection_rate_pct": 84.6,
-  "outstanding_amount": 11820059.0,
+  "avg_invoice_value": 16516.42,
+  "collection_rate_pct": 84.5,
+  "outstanding_amount": 737990.4,
   "avg_days_to_pay": 30.3,
   "top5_client_share_pct": 45.8
 }

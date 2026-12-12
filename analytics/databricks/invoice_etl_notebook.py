@@ -89,7 +89,7 @@ silver = (lines.join(invoices, lines.invoiceId == invoices.work_ID, "inner")
         F.col("Quantity").alias("quantity"),
         F.col("UnitPrice").alias("unit_price"),
         "net_amount",
-        F.col("percentage_value").alias("gst_rate"),
+        F.col("percentage_value").alias("vat_rate"),
         "tax_amount", "gross_amount",
         F.datediff("payment_date", "invoice_date").alias("days_to_pay"),
     ))
@@ -137,7 +137,7 @@ gold_monthly = (silver
     .groupBy(F.trunc("invoice_date", "month").alias("month_start"))
     .agg(F.countDistinct("invoice_ID").alias("invoices"),
          F.sum("net_amount").alias("net_revenue"),
-         F.sum("tax_amount").alias("gst_collected"),
+         F.sum("tax_amount").alias("vat_collected"),
          F.sum("gross_amount").alias("gross_revenue"))
     .withColumn("revenue_ytd", F.sum("net_revenue").over(w_year))
     .orderBy("month_start"))

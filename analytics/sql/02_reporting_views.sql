@@ -58,7 +58,7 @@ SELECT  l.description_ID,
         l.Quantity                AS quantity,
         l.UnitPrice               AS unit_price,
         l.TotalPrice              AS net_amount,
-        l.percentage_value        AS gst_rate,
+        l.percentage_value        AS vat_rate,
         l.tax_amount,
         l.total_amount            AS gross_amount,
         DATEDIFF(DAY, h.invoice_date, h.payment_date) AS days_to_pay
@@ -71,7 +71,7 @@ CREATE OR ALTER VIEW rpt.vw_monthly_revenue AS
 SELECT  DATEFROMPARTS(YEAR(invoice_date), MONTH(invoice_date), 1) AS month_start,
         COUNT(DISTINCT invoice_ID) AS invoices,
         SUM(net_amount)            AS net_revenue,
-        SUM(tax_amount)            AS gst_collected,
+        SUM(tax_amount)            AS vat_collected,
         SUM(gross_amount)          AS gross_revenue
 FROM    rpt.fact_invoice_line
 GROUP BY DATEFROMPARTS(YEAR(invoice_date), MONTH(invoice_date), 1);

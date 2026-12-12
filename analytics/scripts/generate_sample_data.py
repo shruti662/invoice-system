@@ -17,9 +17,10 @@ OUT = Path(__file__).resolve().parents[1] / "data"
 START, END = date(2024, 1, 1), date(2025, 12, 31)
 
 CITIES = [
-    ("Pune", "Maharashtra"), ("Mumbai", "Maharashtra"), ("Nagpur", "Maharashtra"),
-    ("Bengaluru", "Karnataka"), ("Hyderabad", "Telangana"), ("Chennai", "Tamil Nadu"),
-    ("Ahmedabad", "Gujarat"), ("Delhi", "Delhi"), ("Indore", "Madhya Pradesh"),
+    ("Köln", "Nordrhein-Westfalen"), ("Düsseldorf", "Nordrhein-Westfalen"),
+    ("Dortmund", "Nordrhein-Westfalen"), ("Siegen", "Nordrhein-Westfalen"),
+    ("Frankfurt am Main", "Hessen"), ("München", "Bayern"), ("Stuttgart", "Baden-Württemberg"),
+    ("Hamburg", "Hamburg"), ("Berlin", "Berlin"),
 ]
 PREFIX = ["Apex", "Nova", "Sigma", "Vertex", "Orion", "Zenith", "Helix", "Quanta",
           "Lumen", "Stratus", "Cobalt", "Kestrel", "Meridian", "Pinnacle", "Atlas",
@@ -27,14 +28,14 @@ PREFIX = ["Apex", "Nova", "Sigma", "Vertex", "Orion", "Zenith", "Helix", "Quanta
 SUFFIX = ["Logistics", "Pharma", "Textiles", "Infra", "Foods", "Auto Parts",
           "Engineering", "Retail", "Energy", "Chemicals"]
 
-# service line -> (unit price range in INR, GST %)
+# service line -> (unit price range in EUR, VAT %)
 SERVICES = {
-    "Software Development": ((40_000, 180_000), 18),
-    "Maintenance & Support": ((8_000, 35_000), 18),
-    "Cloud Hosting": ((5_000, 25_000), 18),
-    "Consulting": ((15_000, 60_000), 18),
-    "Hardware Supply": ((2_000, 15_000), 12),
-    "Training": ((10_000, 30_000), 5),
+    "Software Development": ((2_500, 11_000), 19),
+    "Maintenance & Support": ((500, 2_200), 19),
+    "Cloud Hosting": ((300, 1_500), 19),
+    "Consulting": ((900, 3_600), 19),
+    "Hardware Supply": ((150, 900), 19),
+    "Training": ((600, 1_800), 19),
 }
 
 
@@ -49,10 +50,10 @@ def main() -> None:
         city, state = rng.choice(CITIES)
         clients.append({
             "company_ID": cid,
-            "company_name": f"{name} Pvt Ltd",
+            "company_name": f"{name} GmbH",
             "city": city,
             "state": state,
-            "country": "India",
+            "country": "Germany",
             "segment": rng.choices(["Enterprise", "SME"], weights=[1, 2])[0],
             "created_date": (START - timedelta(days=rng.randint(30, 900))).isoformat(),
         })
@@ -89,9 +90,9 @@ def main() -> None:
                 })
                 for _ in range(rng.randint(1, 4)):
                     svc = rng.choice(list(SERVICES))
-                    (lo, hi), gst = SERVICES[svc]
+                    (lo, hi), vat = SERVICES[svc]
                     qty = rng.randint(1, 5)
-                    unit = round(rng.uniform(lo, hi), -2)
+                    unit = round(rng.uniform(lo, hi), -1)
                     net = qty * unit
                     lines.append({
                         "description_ID": line_id,
@@ -100,9 +101,9 @@ def main() -> None:
                         "Quantity": qty,
                         "UnitPrice": unit,
                         "TotalPrice": net,
-                        "percentage_value": gst,
-                        "tax_amount": round(net * gst / 100, 2),
-                        "total_amount": round(net * (1 + gst / 100), 2),
+                        "percentage_value": vat,
+                        "tax_amount": round(net * vat / 100, 2),
+                        "total_amount": round(net * (1 + vat / 100), 2),
                     })
                     line_id += 1
                 inv_id += 1

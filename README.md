@@ -112,7 +112,7 @@ All measures are in [`analytics/dax/measures.dax`](analytics/dax/measures.dax). 
 
 | Measure | Business question | DAX pattern |
 |---|---|---|
-| `Net Revenue`, `Gross Revenue`, `GST Collected` | How much was invoiced? | `SUM` |
+| `Net Revenue`, `Gross Revenue`, `VAT Collected` | How much was invoiced? | `SUM` |
 | `Avg Invoice Value` | What is a typical invoice worth? | `DIVIDE` |
 | `Revenue YTD` | Where do we stand this year? | `TOTALYTD` |
 | `Revenue YoY %` | Are we growing? | `SAMEPERIODLASTYEAR` |
@@ -152,10 +152,10 @@ RETURN
 
 | KPI | Value |
 |---|---|
-| Net Revenue | ₹65.8M (+24.4% vs. 2024) |
+| Net Revenue | €4.01M (+24.3% vs. 2024) |
 | Invoices / active clients | 243 / 24 |
-| Avg Invoice Value | ₹271K |
-| Collection Rate | 84.6% (₹11.8M outstanding) |
+| Avg Invoice Value | €16.5K |
+| Collection Rate | 84.5% (€738K outstanding) |
 | Avg Days to Pay | 30 days |
 | Top 5 Client Share | 45.8% |
 

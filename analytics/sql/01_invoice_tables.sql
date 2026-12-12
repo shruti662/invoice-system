@@ -28,9 +28,9 @@ CREATE TABLE dbo.description_details (
     Quantity         INT            NOT NULL CHECK (Quantity > 0),
     UnitPrice        DECIMAL(12,2)  NOT NULL,
     TotalPrice       DECIMAL(14,2)  NOT NULL,   -- net amount = Quantity * UnitPrice
-    percentage_value DECIMAL(5,2)   NOT NULL,   -- GST rate in %
+    percentage_value DECIMAL(5,2)   NOT NULL,   -- VAT rate in %
     tax_amount       DECIMAL(14,2)  NOT NULL,
-    total_amount     DECIMAL(14,2)  NOT NULL,   -- gross amount incl. GST
+    total_amount     DECIMAL(14,2)  NOT NULL,   -- gross amount incl. VAT
     created_date     DATETIME       NULL DEFAULT (GETDATE()),
     IsDeleted        BIT            NOT NULL DEFAULT (0)
 );

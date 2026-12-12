@@ -33,12 +33,14 @@ plt.rcParams.update({
 })
 
 
-def inr(x: float) -> str:
+def eur(x: float) -> str:
     if abs(x) >= 1e6:
-        return f"₹{x / 1e6:.1f}M"
+        return f"€{x / 1e6:.2f}M"
+    if abs(x) >= 1e5:
+        return f"€{x / 1e3:.0f}K"
     if abs(x) >= 1e3:
-        return f"₹{x / 1e3:.0f}K"
-    return f"₹{x:.0f}"
+        return f"€{x / 1e3:.1f}K"
+    return f"€{x:.0f}"
 
 
 def load() -> pd.DataFrame:
@@ -70,7 +72,7 @@ def kpis(fact: pd.DataFrame, year: int) -> dict:
         "net_revenue": round(net, 2),
         "revenue_py": round(net_py, 2),
         "revenue_yoy_pct": round((net - net_py) / net_py * 100, 1),
-        "gst_collected": round(cy.tax_amount.sum(), 2),
+        "vat_collected": round(cy.tax_amount.sum(), 2),
         "invoice_count": int(inv),
         "active_clients": int(cy.company_ID.nunique()),
         "avg_invoice_value": round(net / inv, 2),
@@ -98,9 +100,9 @@ def chart_monthly(ax, fact, year):
         ax.text(12.25, vals[-1], str(y), color=TEXT, va="center", fontsize=9, fontweight="bold")
     ax.set_xticks(list(months), labels)
     ax.set_xlim(0.6, 12.9)
-    ax.yaxis.set_major_formatter(lambda v, _: inr(v))
+    ax.yaxis.set_major_formatter(lambda v, _: eur(v))
     ax.grid(axis="x", visible=False)
-    style_ax(ax, "Net revenue by month", f"Net revenue in INR, {year} compared with {year - 1}")
+    style_ax(ax, "Net revenue by month", f"Net revenue in EUR, {year} compared with {year - 1}")
 
 
 def chart_ytd(ax, fact, year):
@@ -108,11 +110,11 @@ def chart_ytd(ax, fact, year):
         d = fact[fact.invoice_date.dt.year == y]
         s = d.groupby(d.invoice_date.dt.dayofyear).net_amount.sum().cumsum()
         ax.plot(s.index, s.values, color=col, lw=2, zorder=z)
-        ax.text(s.index[-1] + 4, s.values[-1], f"{y}  {inr(s.values[-1])}",
+        ax.text(s.index[-1] + 4, s.values[-1], f"{y}  {eur(s.values[-1])}",
                 color=TEXT, va="center", fontsize=9, fontweight="bold")
     ax.set_xlim(0, 420)
     ax.set_xticks([1, 91, 182, 274, 365], ["Jan", "Apr", "Jul", "Oct", "Dec"])
-    ax.yaxis.set_major_formatter(lambda v, _: inr(v))
+    ax.yaxis.set_major_formatter(lambda v, _: eur(v))
     ax.grid(axis="x", visible=False)
     style_ax(ax, "Year-to-date revenue", "Cumulative net revenue from 1 January")
 
@@ -120,14 +122,14 @@ def chart_ytd(ax, fact, year):
 def chart_clients(ax, fact, year):
     d = fact[fact.invoice_date.dt.year == year]
     s = d.groupby("company_name").net_amount.sum().nlargest(8).sort_values()
-    names = [n.replace(" Pvt Ltd", "") for n in s.index]
+    names = [n.replace(" GmbH", "") for n in s.index]
     ax.barh(names, s.values, color=BLUE, height=0.6)
     for i, v in enumerate(s.values):
-        ax.text(v + s.max() * 0.01, i, inr(v), va="center", fontsize=9, color=TEXT)
+        ax.text(v + s.max() * 0.01, i, eur(v), va="center", fontsize=9, color=TEXT)
     ax.set_xlim(0, s.max() * 1.18)
-    ax.xaxis.set_major_formatter(lambda v, _: inr(v))
+    ax.xaxis.set_major_formatter(lambda v, _: eur(v))
     ax.grid(axis="y", visible=False)
-    style_ax(ax, f"Top 8 clients, {year}", "Net revenue in INR")
+    style_ax(ax, f"Top 8 clients, {year}", "Net revenue in EUR")
 
 
 def chart_services(ax, fact, year):
@@ -144,10 +146,10 @@ def chart_services(ax, fact, year):
 
 def tiles(fig, k, rect):
     items = [
-        ("Net Revenue", inr(k["net_revenue"]), f"{k['revenue_yoy_pct']:+.1f}% vs. {k['year'] - 1}"),
+        ("Net Revenue", eur(k["net_revenue"]), f"{k['revenue_yoy_pct']:+.1f}% vs. {k['year'] - 1}"),
         ("Invoices", f"{k['invoice_count']}", f"{k['active_clients']} active clients"),
-        ("Avg Invoice Value", inr(k["avg_invoice_value"]), "net, excl. GST"),
-        ("Collection Rate", f"{k['collection_rate_pct']:.1f}%", f"{inr(k['outstanding_amount'])} outstanding"),
+        ("Avg Invoice Value", eur(k["avg_invoice_value"]), "net, excl. VAT"),
+        ("Collection Rate", f"{k['collection_rate_pct']:.1f}%", f"{eur(k['outstanding_amount'])} outstanding"),
         ("Avg Days to Pay", f"{k['avg_days_to_pay']:.0f} days", "paid invoices only"),
         ("Top 5 Client Share", f"{k['top5_client_share_pct']:.1f}%", "of Net Revenue"),
     ]
