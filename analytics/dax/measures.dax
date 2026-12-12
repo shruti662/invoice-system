@@ -1,0 +1,112 @@
+// ============================================================================
+// Invoice Analytics: DAX measures
+// Model: rpt.fact_invoice_line (fact) -> rpt.dim_client, rpt.dim_date
+//   dim_date[date]           1:* fact_invoice_line[invoice_date]   (active)
+//   dim_client[company_ID]   1:* fact_invoice_line[company_ID]
+// dim_date is marked as the date table, so time-intelligence functions work.
+// ============================================================================
+
+// ---------- Base measures ---------------------------------------------------
+Net Revenue =
+SUM ( fact_invoice_line[net_amount] )
+
+Gross Revenue =
+SUM ( fact_invoice_line[gross_amount] )
+
+GST Collected =
+SUM ( fact_invoice_line[tax_amount] )
+
+Invoice Count =
+DISTINCTCOUNT ( fact_invoice_line[invoice_ID] )
+
+Active Clients =
+DISTINCTCOUNT ( fact_invoice_line[company_ID] )
+
+Avg Invoice Value =
+DIVIDE ( [Net Revenue], [Invoice Count] )
+
+Effective GST Rate =
+DIVIDE ( [GST Collected], [Net Revenue] )
+
+// ---------- Time intelligence ----------------------------------------------
+Revenue YTD =
+TOTALYTD ( [Net Revenue], dim_date[date] )
+
+Revenue PY =
+CALCULATE ( [Net Revenue], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+
+Revenue YoY % =
+VAR _py = [Revenue PY]
+RETURN
+    IF ( NOT ISBLANK ( _py ), DIVIDE ( [Net Revenue] - _py, _py ) )
+
+Revenue MoM % =
+VAR _prev = CALCULATE ( [Net Revenue], DATEADD ( dim_date[date], -1, MONTH ) )
+RETURN
+    DIVIDE ( [Net Revenue] - _prev, _prev )
+
+Revenue Rolling 3M =
+CALCULATE (
+    [Net Revenue],
+    DATESINPERIOD ( dim_date[date], MAX ( dim_date[date] ), -3, MONTH )
+)
+
+// Running total across the whole history (not reset each year)
+Revenue Running Total =
+VAR _last = MAX ( dim_date[date] )
+RETURN
+    CALCULATE ( [Net Revenue], dim_date[date] <= _last, ALL ( dim_date ) )
+
+// ---------- Receivables -----------------------------------------------------
+Outstanding Amount =
+CALCULATE (
+    [Gross Revenue],
+    fact_invoice_line[status] IN { "Open", "Overdue" }
+)
+
+Overdue Amount =
+CALCULATE (
+    [Gross Revenue],
+    fact_invoice_line[status] = "Open" || fact_invoice_line[status] = "Overdue",
+    fact_invoice_line[due_date] < TODAY ()
+)
+
+Collection Rate % =
+DIVIDE (
+    CALCULATE ( [Gross Revenue], fact_invoice_line[status] = "Paid" ),
+    [Gross Revenue]
+)
+
+// Average days from invoice to payment, weighted per invoice (not per line)
+Avg Days to Pay =
+AVERAGEX (
+    SUMMARIZE (
+        FILTER ( fact_invoice_line, fact_invoice_line[status] = "Paid" ),
+        fact_invoice_line[invoice_ID],
+        fact_invoice_line[days_to_pay]
+    ),
+    fact_invoice_line[days_to_pay]
+)
+
+// ---------- Client ranking --------------------------------------------------
+Client Rank =
+IF (
+    HASONEVALUE ( dim_client[company_name] ),
+    RANKX ( ALL ( dim_client[company_name] ), [Net Revenue], , DESC, DENSE )
+)
+
+Top 5 Client Share % =
+VAR _top5 =
+    TOPN ( 5, ALL ( dim_client[company_name] ), [Net Revenue], DESC )
+RETURN
+    DIVIDE (
+        CALCULATE ( [Net Revenue], _top5 ),
+        CALCULATE ( [Net Revenue], ALL ( dim_client ) )
+    )
+
+// ---------- Service mix -----------------------------------------------------
+Service Share % =
+DIVIDE (
+    [Net Revenue],
+    CALCULATE ( [Net Revenue], ALL ( fact_invoice_line[service_line] ) )
+)
