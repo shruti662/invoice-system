@@ -1,0 +1,25 @@
+company_ID,company_name,city,state,country,segment,created_date
+1,Nimbus Infra Pvt Ltd,Indore,Madhya Pradesh,India,Enterprise,2022-02-05
+2,Sigma Energy Pvt Ltd,Indore,Madhya Pradesh,India,SME,2022-08-30
+3,Apex Engineering Pvt Ltd,Hyderabad,Telangana,India,SME,2023-11-26
+4,Trident Chemicals Pvt Ltd,Nagpur,Maharashtra,India,SME,2022-12-19
+5,Quanta Logistics Pvt Ltd,Hyderabad,Telangana,India,Enterprise,2021-10-12
+6,Helix Textiles Pvt Ltd,Chennai,Tamil Nadu,India,Enterprise,2022-11-08
+7,Zenith Retail Pvt Ltd,Mumbai,Maharashtra,India,SME,2022-12-15
+8,Vertex Auto Parts Pvt Ltd,Hyderabad,Telangana,India,SME,2021-11-15
+9,Trident Energy Pvt Ltd,Delhi,Delhi,India,SME,2022-11-10
+10,Sigma Engineering Pvt Ltd,Mumbai,Maharashtra,India,SME,2021-08-05
+11,Solace Infra Pvt Ltd,Chennai,Tamil Nadu,India,SME,2021-12-11
+12,Crest Engineering Pvt Ltd,Mumbai,Maharashtra,India,Enterprise,2023-04-13
+13,Pinnacle Chemicals Pvt Ltd,Hyderabad,Telangana,India,SME,2023-04-08
+14,Sigma Textiles Pvt Ltd,Mumbai,Maharashtra,India,SME,2022-08-25
+15,Vega Pharma Pvt Ltd,Chennai,Tamil Nadu,India,Enterprise,2022-12-04
+16,Cobalt Energy Pvt Ltd,Bengaluru,Karnataka,India,SME,2021-12-14
+17,Apex Energy Pvt Ltd,Mumbai,Maharashtra,India,SME,2023-06-10
+18,Apex Retail Pvt Ltd,Indore,Madhya Pradesh,India,SME,2023-06-18
+19,Sigma Infra Pvt Ltd,Delhi,Delhi,India,SME,2022-02-15
+20,Zenith Auto Parts Pvt Ltd,Indore,Madhya Pradesh,India,Enterprise,2023-01-04
+21,Zenith Chemicals Pvt Ltd,Pune,Maharashtra,India,Enterprise,2023-10-31
+22,Meridian Chemicals Pvt Ltd,Chennai,Tamil Nadu,India,SME,2023-09-26
+23,Vega Foods Pvt Ltd,Bengaluru,Karnataka,India,SME,2022-05-01
+24,Crest Retail Pvt Ltd,Chennai,Tamil Nadu,India,Enterprise,2022-07-09
