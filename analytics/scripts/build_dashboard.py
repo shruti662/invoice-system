@@ -18,6 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT.parent / "docs"
 DATA, IMG = ROOT / "data", ROOT / "images"
 
+PNG_META = {"Software": None, "Title": "Invoice Analytics", "Author": "Shruti Gadilkar"}
+
 # palette (light surface)
 BLUE, GREY = "#257de0", "#a3a3a3"
 TEXT, TEXT_2, GRID, SURFACE = "#191919", "#666666", "#e6e6e6", "#ffffff"
@@ -98,7 +100,7 @@ def chart_monthly(ax, fact, year):
     ax.set_xlim(0.6, 12.9)
     ax.yaxis.set_major_formatter(lambda v, _: inr(v))
     ax.grid(axis="x", visible=False)
-    style_ax(ax, "Net revenue by month", f"Revenue PY vs. Net Revenue, {year - 1} and {year}")
+    style_ax(ax, "Net revenue by month", f"Net revenue in INR, {year} compared with {year - 1}")
 
 
 def chart_ytd(ax, fact, year):
@@ -112,7 +114,7 @@ def chart_ytd(ax, fact, year):
     ax.set_xticks([1, 91, 182, 274, 365], ["Jan", "Apr", "Jul", "Oct", "Dec"])
     ax.yaxis.set_major_formatter(lambda v, _: inr(v))
     ax.grid(axis="x", visible=False)
-    style_ax(ax, "Revenue YTD", "Running total within each year (TOTALYTD)")
+    style_ax(ax, "Year-to-date revenue", "Cumulative net revenue from 1 January")
 
 
 def chart_clients(ax, fact, year):
@@ -125,7 +127,7 @@ def chart_clients(ax, fact, year):
     ax.set_xlim(0, s.max() * 1.18)
     ax.xaxis.set_major_formatter(lambda v, _: inr(v))
     ax.grid(axis="y", visible=False)
-    style_ax(ax, f"Top 8 clients, {year}", "Ranked with RANKX on Net Revenue")
+    style_ax(ax, f"Top 8 clients, {year}", "Net revenue in INR")
 
 
 def chart_services(ax, fact, year):
@@ -137,14 +139,14 @@ def chart_services(ax, fact, year):
     ax.set_xlim(0, s.max() * 1.18)
     ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
     ax.grid(axis="y", visible=False)
-    style_ax(ax, f"Service mix, {year}", "Service Share % of Net Revenue")
+    style_ax(ax, f"Service mix, {year}", "Share of net revenue by service line")
 
 
 def tiles(fig, k, rect):
     items = [
         ("Net Revenue", inr(k["net_revenue"]), f"{k['revenue_yoy_pct']:+.1f}% vs. {k['year'] - 1}"),
         ("Invoices", f"{k['invoice_count']}", f"{k['active_clients']} active clients"),
-        ("Avg Invoice Value", inr(k["avg_invoice_value"]), "Net Revenue / Invoice Count"),
+        ("Avg Invoice Value", inr(k["avg_invoice_value"]), "net, excl. GST"),
         ("Collection Rate", f"{k['collection_rate_pct']:.1f}%", f"{inr(k['outstanding_amount'])} outstanding"),
         ("Avg Days to Pay", f"{k['avg_days_to_pay']:.0f} days", "paid invoices only"),
         ("Top 5 Client Share", f"{k['top5_client_share_pct']:.1f}%", "of Net Revenue"),
@@ -173,16 +175,16 @@ def main() -> None:
     # full dashboard page
     fig = plt.figure(figsize=(16, 10.2), dpi=110)
     fig.text(0.04, 0.955, "Invoice Analytics Dashboard", fontsize=20, fontweight="bold")
-    fig.text(0.04, 0.925, f"Fiscal view {year}  ·  synthetic sample data (invoice_system schema)",
+    fig.text(0.04, 0.925, f"Calendar year {year}  ·  sample data",
              fontsize=10.5, color=TEXT_2)
     tiles(fig, k, (0.04, 0.78, 0.92, 0.11))
     chart_monthly(fig.add_axes([0.06, 0.42, 0.40, 0.29]), fact, year)
     chart_ytd(fig.add_axes([0.55, 0.42, 0.40, 0.29]), fact, year)
     chart_clients(fig.add_axes([0.15, 0.06, 0.31, 0.27]), fact, year)
     chart_services(fig.add_axes([0.66, 0.06, 0.29, 0.27]), fact, year)
-    fig.savefig(IMG / "dashboard.png", dpi=110)
+    fig.savefig(IMG / "dashboard.png", dpi=110, metadata=PNG_META)
     DOCS.mkdir(exist_ok=True)
-    fig.savefig(DOCS / "dashboard.png", dpi=110)
+    fig.savefig(DOCS / "dashboard.png", dpi=110, metadata=PNG_META)
     plt.close(fig)
 
     # single charts for the README
@@ -191,7 +193,7 @@ def main() -> None:
         fig, ax = plt.subplots(figsize=(8, 4.2), dpi=120)
         fn(ax, fact, year)
         fig.tight_layout()
-        fig.savefig(IMG / f"{name}.png")
+        fig.savefig(IMG / f"{name}.png", metadata=PNG_META)
         plt.close(fig)
     print(json.dumps(k, indent=2))
 
