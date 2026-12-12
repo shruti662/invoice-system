@@ -73,7 +73,7 @@ The included script covers tables such as:
 
 ## Invoice Analytics
 
-The reporting layer (Power BI, DAX, SQL, PySpark) sits on top of the application database that turns invoice data into business KPIs: revenue growth, receivables, payment behaviour and client concentration.
+The reporting layer (Power BI, DAX, SQL, PySpark) sits on top of the application database and turns invoice data into business KPIs: revenue growth, receivables, payment behaviour and client concentration.
 
 ![Invoice analytics dashboard](analytics/images/dashboard.png)
 
