@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Analytics Dashboard | Shruti Gadilkar</title>
+<style>
+  :root { --text:#191919; --muted:#666; --line:#e6e6e6; --tile:#f6f7f9; --accent:#257de0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; color:var(--text); background:#fff; line-height:1.5; }
+  main { max-width:1120px; margin:0 auto; padding:40px 24px 64px; }
+  h1 { font-size:28px; margin:0 0 4px; }
+  h2 { font-size:18px; margin:40px 0 12px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  img { width:100%; border:1px solid var(--line); border-radius:8px; }
+  .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:14px; }
+  .flow span { background:var(--tile); border-radius:6px; padding:8px 12px; }
+  .flow b { color:var(--muted); font-weight:400; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  code { font-family:ui-monospace,Consolas,monospace; font-size:13px; }
+  a { color:var(--accent); }
+  .note { color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Invoice Analytics Dashboard</h1>
+  <p class="sub">Reporting layer for an ASP.NET Core / SQL Server invoice management system:
+    SQL views, a PySpark ETL notebook and a Power BI model with DAX measures.</p>
+
+  <img src="dashboard.png" alt="Invoice analytics dashboard with KPI tiles, monthly revenue, YTD revenue, top clients and service mix">
+  <p class="note">Figures are based on synthetic sample data generated from the application's database schema.</p>
+
+  <h2>Data flow</h2>
+  <div class="flow">
+    <span>SQL Server<br><code>dbo.*</code> tables</span><b>&rarr;</b>
+    <span>SQL views<br><code>rpt.*</code> star schema</span><b>&rarr;</b>
+    <span>PySpark ETL<br>bronze / silver / gold</span><b>&rarr;</b>
+    <span>Power BI model<br>DAX measures</span><b>&rarr;</b>
+    <span>Dashboard</span>
+  </div>
+
+  <h2>Key DAX measures</h2>
+  <table>
+    <tr><th>Measure</th><th>Purpose</th><th>Core logic</th></tr>
+    <tr><td>Revenue YoY %</td><td>Growth against the previous year</td><td><code>SAMEPERIODLASTYEAR</code>, <code>DIVIDE</code></td></tr>
+    <tr><td>Revenue YTD</td><td>Year-to-date running total</td><td><code>TOTALYTD</code></td></tr>
+    <tr><td>Revenue Rolling 3M</td><td>Smooths monthly peaks</td><td><code>DATESINPERIOD</code></td></tr>
+    <tr><td>Collection Rate %</td><td>Share of invoiced value already paid</td><td><code>CALCULATE</code> with status filter</td></tr>
+    <tr><td>Avg Days to Pay</td><td>Payment behaviour per invoice</td><td><code>AVERAGEX</code> over <code>SUMMARIZE</code></td></tr>
+    <tr><td>Client Rank / Top 5 Share %</td><td>Client concentration risk</td><td><code>RANKX</code>, <code>TOPN</code></td></tr>
+  </table>
+
+  <h2>Source</h2>
+  <p><a href="https://github.com/shruti662/invoice-system">github.com/shruti662/invoice-system</a>
+    &middot; measures in <code>analytics/dax/measures.dax</code>
+    &middot; ETL in <code>analytics/databricks/invoice_etl_notebook.py</code></p>
+</main>
+</body>
+</html>
